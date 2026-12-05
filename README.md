@@ -1,6 +1,6 @@
 # ⚡ iBetaBot
 
-**Real-time Apple beta & RC firmware watchdog — iOS, iPadOS, macOS, tvOS & visionOS builds pushed straight to Telegram the moment they drop.**
+**Real-time Apple beta & RC firmware watchdog — iOS, iPadOS, macOS, tvOS & visionOS builds pushed straight to Telegram the moment they drop. · Strażnik nowych wersji beta i RC Apple z powiadomieniami na Telegramie.**
 
 [![Bot status](https://img.shields.io/github/actions/workflow/status/pi0trdotsys/iBetaBot/ibeta_bot.yml?branch=main&label=bot%20status)](https://github.com/pi0trdotsys/iBetaBot/actions/workflows/ibeta_bot.yml)
 [![Tests](https://img.shields.io/github/actions/workflow/status/pi0trdotsys/iBetaBot/tests.yml?branch=main&label=tests)](https://github.com/pi0trdotsys/iBetaBot/actions/workflows/tests.yml)
@@ -94,6 +94,14 @@ pytest -v
 
 The [`tests/`](tests/) suite covers both trackers: state persistence, the retry/source-failure handling, heartbeat cadence, message formatting, and — as a standing regression test — the exact duplicate-announcement bug that once shipped in production. A separate [`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs it on every push and pull request, independent of the bot's own scheduled workflow.
 
+## Tech stack
+
+Python 3.12+ with `requests`, `python-dotenv` and `urllib3`; `pytest` for tests; GitHub Actions for scheduling and CI; Telegram Bot API for alerts.
+
+## Project status
+
+Active
+
 ## License
 
-[MIT](LICENSE) © Piotr Rosiński
+MIT — see [LICENSE](LICENSE) © Piotr Rosiński

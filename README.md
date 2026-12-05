@@ -1,6 +1,6 @@
 # ⚡ iBetaBot
 
-**Real-time Apple beta & RC firmware watchdog — iOS, iPadOS, macOS, tvOS & visionOS builds pushed straight to Telegram the moment they drop. · Strażnik nowych wersji beta i RC Apple z powiadomieniami na Telegramie.**
+**Real-time Apple beta & RC firmware watchdog - iOS, iPadOS, macOS, tvOS & visionOS builds pushed straight to Telegram the moment they drop. · Strażnik nowych wersji beta i RC Apple z powiadomieniami na Telegramie.**
 
 [![Bot status](https://img.shields.io/github/actions/workflow/status/pi0trdotsys/iBetaBot/ibeta_bot.yml?branch=main&label=bot%20status)](https://github.com/pi0trdotsys/iBetaBot/actions/workflows/ibeta_bot.yml)
 [![Tests](https://img.shields.io/github/actions/workflow/status/pi0trdotsys/iBetaBot/tests.yml?branch=main&label=tests)](https://github.com/pi0trdotsys/iBetaBot/actions/workflows/tests.yml)
@@ -14,15 +14,15 @@
 
 ## Why iBetaBot
 
-No refreshing Apple's release pages, no missed builds, no noise. iBetaBot watches Apple's beta pipeline for you and only speaks up when something actually changes — cron-ready, dependency-light, and running for free on GitHub's own infrastructure.
+No refreshing Apple's release pages, no missed builds, no noise. iBetaBot watches Apple's beta pipeline for you and only speaks up when something actually changes - cron-ready, dependency-light, and running for free on GitHub's own infrastructure.
 
-- 🔭 **Continuous monitoring** — reads Apple's official [developer releases feed](https://developer.apple.com/news/releases/) on a 30-minute schedule for new iOS, iPadOS, macOS, tvOS, visionOS and watchOS beta / RC builds. (It used to scrape IPSW.dev, which now blocks GitHub's servers with a Cloudflare challenge.)
-- 🎯 **Signal, not spam** — tracks the *full* set of known releases (not just the page's first entry), so a new build is never missed just because it isn't listed first, and notifications call out only what's actually new instead of resending the whole listing every time; a transient page hiccup gets one retry before it's ever treated as a real break.
-- 💬 **Telegram alerts that are a pleasure to read** — a banner and a one-line summary, builds grouped by version with a stage emoji (🧪 beta · 🏁 RC · 📦 release), a platform emoji per line (📱 iOS · 📲 iPadOS · 💻 macOS · 📺 tvOS · 🥽 visionOS · ⌚ watchOS · 🔊 audioOS · 🏠 HomeView), monospaced build numbers and short dates. The same look is used for the heartbeat and for source-down alerts.
-- 🧭 **Public Beta context** — alerts that contain a beta carry a historical note on when the Public Beta typically follows a given Developer Beta.
-- 🔊 **audioOS & HomeView too** — Apple's feed doesn't carry them, so a small [always-on agent](#always-on-agent-audioos--homeview) reads them from ipsw.dev.
-- 💓 **Honest daily heartbeat** — one quiet ping every day confirms the bot is alive even when nothing new has shipped, and it says so loudly if the feed can't be read, instead of claiming everything is fine.
-- ☁️ **Zero-maintenance hosting** — runs on GitHub Actions, so it keeps working while your machine is off or asleep.
+- 🔭 **Continuous monitoring** - reads Apple's official [developer releases feed](https://developer.apple.com/news/releases/) on a 30-minute schedule for new iOS, iPadOS, macOS, tvOS, visionOS and watchOS beta / RC builds. (It used to scrape IPSW.dev, which now blocks GitHub's servers with a Cloudflare challenge.)
+- 🎯 **Signal, not spam** - tracks the *full* set of known releases (not just the page's first entry), so a new build is never missed just because it isn't listed first, and notifications call out only what's actually new instead of resending the whole listing every time; a transient page hiccup gets one retry before it's ever treated as a real break.
+- 💬 **Telegram alerts that are a pleasure to read** - a banner and a one-line summary, builds grouped by version with a stage emoji (🧪 beta · 🏁 RC · 📦 release), a platform emoji per line (📱 iOS · 📲 iPadOS · 💻 macOS · 📺 tvOS · 🥽 visionOS · ⌚ watchOS · 🔊 audioOS · 🏠 HomeView), monospaced build numbers and short dates. The same look is used for the heartbeat and for source-down alerts.
+- 🧭 **Public Beta context** - alerts that contain a beta carry a historical note on when the Public Beta typically follows a given Developer Beta.
+- 🔊 **audioOS & HomeView too** - Apple's feed doesn't carry them, so a small [always-on agent](#always-on-agent-audioos--homeview) reads them from ipsw.dev.
+- 💓 **Honest daily heartbeat** - one quiet ping every day confirms the bot is alive even when nothing new has shipped, and it says so loudly if the feed can't be read, instead of claiming everything is fine.
+- ☁️ **Zero-maintenance hosting** - runs on GitHub Actions, so it keeps working while your machine is off or asleep.
 
 ## How it works
 
@@ -33,7 +33,7 @@ No refreshing Apple's release pages, no missed builds, no noise. iBetaBot watche
 
 ## Running via GitHub Actions (recommended)
 
-The included [`.github/workflows/ibeta_bot.yml`](.github/workflows/ibeta_bot.yml) runs the bot every 30 minutes on GitHub's infrastructure — no server, no always-on laptop required. It commits `ibeta_last_state.txt` and `ibeta_heartbeat_state.txt` back to the repo after each run so state survives between the ephemeral runners.
+The included [`.github/workflows/ibeta_bot.yml`](.github/workflows/ibeta_bot.yml) runs the bot every 30 minutes on GitHub's infrastructure - no server, no always-on laptop required. It commits `ibeta_last_state.txt` and `ibeta_heartbeat_state.txt` back to the repo after each run so state survives between the ephemeral runners.
 
 To enable it, add two repository secrets under **Settings → Secrets and variables → Actions**:
 
@@ -92,7 +92,7 @@ pip install -r requirements-dev.txt
 pytest -v
 ```
 
-The [`tests/`](tests/) suite covers both trackers: state persistence, the retry/source-failure handling, heartbeat cadence, message formatting, and — as a standing regression test — the exact duplicate-announcement bug that once shipped in production. A separate [`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs it on every push and pull request, independent of the bot's own scheduled workflow.
+The [`tests/`](tests/) suite covers both trackers: state persistence, the retry/source-failure handling, heartbeat cadence, message formatting, and - as a standing regression test - the exact duplicate-announcement bug that once shipped in production. A separate [`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs it on every push and pull request, independent of the bot's own scheduled workflow.
 
 ## Tech stack
 
@@ -104,4 +104,4 @@ Active
 
 ## License
 
-MIT — see [LICENSE](LICENSE) © Piotr Rosiński
+MIT - see [LICENSE](LICENSE) © Piotr Rosiński

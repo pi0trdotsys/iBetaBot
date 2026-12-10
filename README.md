@@ -76,6 +76,17 @@ GitHub also disables scheduled workflows in a repository with no activity for 60
 | A "source down" alert | Apple's feed couldn't be read (the alert names the HTTP status). It fires once per outage; the daily heartbeat says *Failing* until it recovers. |
 | Runs stopped appearing | Scheduled workflows were disabled (forks start disabled; inactive repos are switched off after 60 days) - re-enable in the **Actions** tab. |
 
+## Share the alerts with others
+
+Want other people to get the alerts without each of them hosting anything? Broadcast to a **public Telegram channel**; subscribers just join it.
+
+1. In Telegram create a channel (**New Channel → Public**, pick a `@username`).
+2. Make your bot an administrator of it (channel → **Administrators → Add administrator**, with the *Post messages* right).
+3. In the repository secrets set **`ADMIN_CHAT_ID`** to your personal chat ID first, then change **`CHAT_ID`** to the channel (`@your_channel`, or its numeric `-100...` ID).
+4. Run the workflow once from the **Actions** tab; the next new build is posted to the channel.
+
+`ADMIN_CHAT_ID` is where the bot's own health messages go - the daily heartbeat and "source down" alerts - so subscribers only ever see new releases. Leave it unset and everything goes to `CHAT_ID`, as before. Telegram doesn't tell a bot who subscribes to a channel, so no subscriber data reaches the bot or the repository. If you also run the [always-on agent](#always-on-agent-audioos--homeview), give its `.env` the same `CHAT_ID` and `ADMIN_CHAT_ID`.
+
 ## How it works
 
 1. Fetches Apple's releases feed and keeps the beta / RC builds of Apple's operating systems (builds older than 30 days are never announced).
@@ -89,7 +100,7 @@ The workflow ([`.github/workflows/ibeta_bot.yml`](.github/workflows/ibeta_bot.ym
 
 | Where | What |
 |---|---|
-| Repository secrets (private) | `TELEGRAM_TOKEN`, `CHAT_ID` - never written to the repo or to logs. |
+| Repository secrets (private) | `TELEGRAM_TOKEN`, `CHAT_ID` and the optional `ADMIN_CHAT_ID` - never written to the repo or to logs. |
 | `ibeta_last_state.txt` | Identifiers of builds already announced (e.g. `iOS 27.3 beta 2 (24C5049d)`). |
 | `ibeta_heartbeat_state.txt` | Date of the last heartbeat. |
 | `ibeta_parse_error_flag.txt` | Whether a source-down alert has already been sent for the current outage. |

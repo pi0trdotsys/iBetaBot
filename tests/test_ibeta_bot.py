@@ -48,7 +48,7 @@ D_NEW = ("tvOS", "27.0", "beta 6", "24J5350a", "")
 
 def sending(sent_list):
     """A send_telegram stand-in that records the message and always succeeds."""
-    def _send(message):
+    def _send(message, **_):
         sent_list.append(message)
         return True
     return _send
@@ -441,4 +441,35 @@ class TestEscaping:
             bot.report_source_failure("a", "https://x.test/?a=1&b=2", "<b>&</b>")
         assert "&lt;b&gt;&amp;&lt;/b&gt;" in sent[0]
         assert 'href="https://x.test/?a=1&amp;b=2"' in sent[0]
+
+
+class TestAdminChatRouting:
+    """When CHAT_ID is a public channel, only releases may go there."""
+
+    @pytest.fixture(autouse=True)
+    def distinct_chats(self, monkeypatch):
+        monkeypatch.setattr(bot, "CHAT_ID", "@public_channel")
+        monkeypatch.setattr(bot, "ADMIN_CHAT_ID", "12345")
+
+    def post(self, call):
+        """Runs `call` with the HTTP layer faked; returns the chat_ids it posted to."""
+        posted = []
+        fake = Mock(ok=True, status_code=200, text="")
+        with patch.object(bot.session, "post", side_effect=lambda url, json, **kw: (posted.append(json["chat_id"]), fake)[1]):
+            call()
+        return posted
+
+    def test_releases_go_to_the_channel(self):
+        assert self.post(lambda: bot.announce_new_releases([A], set())) == ["@public_channel"]
+
+    def test_heartbeat_goes_to_the_admin_chat_only(self):
+        assert self.post(lambda: bot.send_heartbeat_if_due()) == ["12345"]
+
+    def test_source_down_alert_goes_to_the_admin_chat_only(self):
+        assert self.post(lambda: bot.report_source_failure("feed", "https://x.test", "HTTP 500")) == ["12345"]
+
+    def test_without_an_admin_chat_everything_goes_to_chat_id(self, monkeypatch):
+        """The default: nothing changes for a single-chat setup."""
+        monkeypatch.setattr(bot, "ADMIN_CHAT_ID", bot.CHAT_ID)
+        assert self.post(lambda: bot.send_heartbeat_if_due()) == ["@public_channel"]
 

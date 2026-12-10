@@ -34,6 +34,11 @@ CHAT_ID = os.getenv("CHAT_ID")
 if not TELEGRAM_TOKEN or not CHAT_ID:
     raise ValueError("TELEGRAM_TOKEN and CHAT_ID must be set in .env")
 
+# Where the bot's own health messages go (daily heartbeat, "source down" alerts).
+# Defaults to CHAT_ID, i.e. one chat gets everything. Set it when CHAT_ID is a public
+# channel that other people subscribe to, so they only ever see new releases.
+ADMIN_CHAT_ID = os.getenv("ADMIN_CHAT_ID") or CHAT_ID
+
 # File for storing the last state (in the same directory as script)
 STATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ibeta_last_state.txt")
 HEARTBEAT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ibeta_heartbeat_state.txt")
@@ -181,11 +186,12 @@ def set_parse_error_flag(active: bool, path=None):
 # -------------------------------
 # TELEGRAM NOTIFICATIONS
 # -------------------------------
-def send_telegram(message):
-    """Returns True if Telegram confirmed delivery, False otherwise."""
+def send_telegram(message, chat_id=None):
+    """Returns True if Telegram confirmed delivery, False otherwise. Goes to
+    CHAT_ID unless another chat is given (health messages pass ADMIN_CHAT_ID)."""
     endpoint = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
     payload = {
-        "chat_id": CHAT_ID,
+        "chat_id": chat_id or CHAT_ID,
         "text": message,
         "parse_mode": "HTML",
         "disable_web_page_preview": True,
@@ -231,7 +237,7 @@ def send_heartbeat_if_due(source_label="Apple releases feed", heartbeat_file=Non
         lines.append(f"📚 Tracking <b>{len(tracked)}</b> known build(s)")
     lines.append(f"🕐 {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
 
-    if send_telegram("\n".join(lines)):
+    if send_telegram("\n".join(lines), chat_id=ADMIN_CHAT_ID):
         save_heartbeat_date(today, heartbeat_file)
 
 
@@ -249,7 +255,7 @@ def report_source_failure(source_name, source_url, reason, flag_file=None):
             f'🔗 <a href="{_attr(source_url)}">{_esc(source_url)}</a>',
         ]
     )
-    if send_telegram(alert):
+    if send_telegram(alert, chat_id=ADMIN_CHAT_ID):
         set_parse_error_flag(True, flag_file)
 
 

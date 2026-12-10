@@ -62,7 +62,7 @@ def run_with(sent, html_text=None, effect=None):
     source = {"side_effect": effect} if effect is not None else {"return_value": response(200, html_text)}
     with patch.object(bot.time, "sleep"), \
          patch.object(ipsw.core.session, "get", **source), \
-         patch.object(bot, "send_telegram", side_effect=lambda m: (sent.append(m), True)[1]), \
+         patch.object(bot, "send_telegram", side_effect=lambda m, **_: (sent.append(m), True)[1]), \
          patch.object(bot, "send_heartbeat_if_due"):
         ipsw.run()
 
@@ -179,7 +179,7 @@ class TestRun:
         sent = []
         with patch.object(bot.time, "sleep"), \
              patch.object(ipsw.core.session, "get", return_value=response(200, page(dated(AUDIO)))), \
-             patch.object(bot, "send_telegram", side_effect=lambda m: (sent.append(m), True)[1]):
+             patch.object(bot, "send_telegram", side_effect=lambda m, **_: (sent.append(m), True)[1]):
             ipsw.run()
 
         beats = [m for m in sent if "heartbeat" in m]

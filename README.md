@@ -7,6 +7,7 @@
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/github/license/pi0trdotsys/iBetaBot)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/pi0trdotsys/iBetaBot)](https://github.com/pi0trdotsys/iBetaBot/commits/main)
+[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/pi0trdotsys/iBetaBot)](https://scorecard.dev/viewer/?uri=github.com/pi0trdotsys/iBetaBot)
 
 What an alert looks like:
 

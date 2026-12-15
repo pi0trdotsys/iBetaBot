@@ -1,5 +1,4 @@
 # Accepted zizmor findings. Everything else is checked by the lint-workflows job.
-rules:
-  artipacked:
-    ignore:
-      - ibeta_bot.yml:19:9 # the job pushes a commit and needs the checkout credentials
+# None at the moment. Add file-level entries (for example release.yml), not file:line:col pins,
+# which break as soon as an edit shifts the lines.
+rules: {}

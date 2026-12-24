@@ -25,7 +25,7 @@ from datetime import datetime, timezone
 import requests
 
 import ibeta_bot as core
-from ibeta_bot import SourceError, logger
+from ibeta_bot import SourceError, logger, tr
 
 IPSW_URL = "https://ipsw.dev/"
 SOURCE_NAME = "ipsw.dev"
@@ -77,7 +77,7 @@ def load_cards():
         raise SourceError(f"HTTP {response.status_code} ({page_summary(response.text)})")
     cards = parse_cards(response.text)
     if not cards:
-        raise SourceError(f"no release cards found ({page_summary(response.text)})")
+        raise SourceError(tr("nie ma kart z wydaniami", "no release cards found") + f" ({page_summary(response.text)})")
     return cards
 
 
@@ -106,7 +106,7 @@ def run():
         logger.error("Failed to fetch %s: %s", IPSW_URL, e)
         return
 
-    heartbeat = dict(source_label="ipsw.dev agent", heartbeat_file=HEARTBEAT_FILE, state_file=STATE_FILE, flag_file=FLAG_FILE)
+    heartbeat = dict(source_label=tr("agent ipsw.dev", "ipsw.dev agent"), heartbeat_file=HEARTBEAT_FILE, state_file=STATE_FILE, flag_file=FLAG_FILE)
 
     if cards is None:
         logger.error("ipsw.dev unusable: %s", failure_reason)
@@ -120,7 +120,7 @@ def run():
         last_keys,
         state_file=STATE_FILE,
         details=(IPSW_URL, "ipsw.dev"),
-        note=None,  # the Public Beta note is about the main OS betas
+        note=False,  # the Public Beta note is about the main OS betas
     )
     core.send_heartbeat_if_due(**heartbeat)
 

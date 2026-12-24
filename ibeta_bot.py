@@ -39,6 +39,13 @@ if not TELEGRAM_TOKEN or not CHAT_ID:
 # channel that other people subscribe to, so they only ever see new releases.
 ADMIN_CHAT_ID = os.getenv("ADMIN_CHAT_ID") or CHAT_ID
 
+
+def tr(pl, en):
+    """A text for the user in the language of the messages: IBETA_LANG=pl for Polish, anything
+    else (also unset) for English. Only for messages: never put its result in a state file."""
+    return pl if os.getenv("IBETA_LANG", "").strip().lower().startswith("pl") else en
+
+
 # File for storing the last state (in the same directory as script)
 STATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ibeta_last_state.txt")
 HEARTBEAT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ibeta_heartbeat_state.txt")
@@ -91,6 +98,7 @@ SYSTEM_EMOJI = {
 
 SEPARATOR = "━━━━━━━━━━━━━━━━━━━━━━"
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+MONTHS_PL = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"]
 
 # Historical pattern only (the sources list developer builds exclusively, there's
 # no live public-beta source to compute an exact offset): Apple's Public Beta
@@ -98,8 +106,10 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 # due to the Liquid Glass redesign, and point releases (x.y) tend to lag less
 # than major (x.0) ones. Treat this as a rough expectation, not a guarantee.
 PUBLIC_BETA_NOTE = (
+    "Public Beta wychodzi zwykle w okolicach Developer Beta 3 (przy dużych wersjach .0 czasem Beta 4). "
+    "Tak było dotychczas, ale nie ma na to gwarancji.",
     "Public Beta usually follows around Developer Beta 3 (sometimes Beta 4 "
-    "for major .0 releases) — historical pattern, not a guarantee each cycle."
+    "for major .0 releases) — historical pattern, not a guarantee each cycle.",
 )
 
 
@@ -113,6 +123,12 @@ def _esc(value):
 def _attr(value):
     """Same, for use inside an href="..." attribute."""
     return html.escape(str(value), quote=True)
+
+
+def _plural_pl(n, one, few, many):
+    if n == 1:
+        return one
+    return few if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14 else many
 
 
 def _banner(title):
@@ -211,7 +227,7 @@ def send_telegram(message, chat_id=None):
 # -------------------------------
 # HEARTBEAT
 # -------------------------------
-def send_heartbeat_if_due(source_label="Apple releases feed", heartbeat_file=None, state_file=None, flag_file=None):
+def send_heartbeat_if_due(source_label=None, heartbeat_file=None, state_file=None, flag_file=None):
     """Sends one 'still alive' ping per UTC calendar day, independent of
     whether a new release was found, so silence never gets mistaken for
     a dead bot."""
@@ -219,6 +235,7 @@ def send_heartbeat_if_due(source_label="Apple releases feed", heartbeat_file=Non
     if get_last_heartbeat_date(heartbeat_file) == today:
         return
 
+    source_label = source_label or tr("lista wydań Apple", "Apple releases feed")
     tracked = get_last_release_keys(state_file)
 
     # A heartbeat that cheerfully says "fine" while the source reads nothing
@@ -226,15 +243,18 @@ def send_heartbeat_if_due(source_label="Apple releases feed", heartbeat_file=Non
     # unnoticed for two months. The one-off alert is easy to miss, so the daily
     # ping carries the warning for as long as the source keeps failing.
     if get_parse_error_flag(flag_file):
-        status = "⚠️ <b>Failing</b> — can't read the source, new builds are <b>NOT</b> being detected."
+        status = tr(
+            "⚠️ <b>Nie działa</b> — nie mogę odczytać źródła, nowe kompilacje <b>NIE</b> są wykrywane.",
+            "⚠️ <b>Failing</b> — can't read the source, new builds are <b>NOT</b> being detected.",
+        )
     else:
-        status = "✅ Running fine"
+        status = tr("✅ Działa", "✅ Running fine")
 
-    lines = _banner("💓 <b>iBETABOT</b> · heartbeat")
+    lines = _banner(tr("💓 <b>iBETABOT</b> · codzienny sygnał", "💓 <b>iBETABOT</b> · heartbeat"))
     lines.append(status)
-    lines.append(f"📡 Source: {_esc(source_label)}")
+    lines.append(f"📡 {tr('Źródło', 'Source')}: {_esc(source_label)}")
     if tracked:
-        lines.append(f"📚 Tracking <b>{len(tracked)}</b> known build(s)")
+        lines.append(tr(f"📚 Znane kompilacje: <b>{len(tracked)}</b>", f"📚 Tracking <b>{len(tracked)}</b> known build(s)"))
     lines.append(f"🕐 {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
 
     if send_telegram("\n".join(lines), chat_id=ADMIN_CHAT_ID):
@@ -246,11 +266,14 @@ def report_source_failure(source_name, source_url, reason, flag_file=None):
     if get_parse_error_flag(flag_file):
         return
     alert = "\n".join(
-        _banner("🚨 <b>iBETABOT</b> · source down")
+        _banner(tr("🚨 <b>iBETABOT</b> · źródło nie działa", "🚨 <b>iBETABOT</b> · source down"))
         + [
-            f"Can't read <b>{_esc(source_name)}</b>.",
-            f"Reason: <code>{_esc(reason)}</code>",
-            "New builds are <b>NOT</b> being detected until this is fixed.",
+            tr(f"Nie mogę odczytać: <b>{_esc(source_name)}</b>.", f"Can't read <b>{_esc(source_name)}</b>."),
+            f"{tr('Powód', 'Reason')}: <code>{_esc(reason)}</code>",
+            tr(
+                "Do czasu naprawy nowe kompilacje <b>NIE</b> są wykrywane.",
+                "New builds are <b>NOT</b> being detected until this is fixed.",
+            ),
             "",
             f'🔗 <a href="{_attr(source_url)}">{_esc(source_url)}</a>',
         ]
@@ -279,10 +302,10 @@ def load_feed_entries():
     try:
         root = ET.fromstring(response.content)
     except ET.ParseError as e:
-        raise SourceError(f"response is not valid XML ({e})") from None
+        raise SourceError(tr(f"odpowiedź nie jest poprawnym XML-em ({e})", f"response is not valid XML ({e})")) from None
     items = root.findall("./channel/item")
     if not items:
-        raise SourceError("the feed contains no items")
+        raise SourceError(tr("lista jest pusta", "the feed contains no items"))
     return [(item.findtext("title", "").strip(), item.findtext("pubDate", "").strip()) for item in items]
 
 
@@ -323,13 +346,17 @@ def parse_display_date(text):
 
 
 def short_date(date_text, today=None):
-    """'Nov 19, 2026' -> 'Nov 19' within the current year; unreadable text is kept as is."""
+    """'Nov 19, 2026' -> 'Nov 19' ('19 lis' in Polish) within the current year; unreadable text is kept as is."""
     parsed = parse_display_date(date_text)
     if not parsed:
         return date_text
     today = today or datetime.now(timezone.utc).date()
     text = f"{MONTHS[parsed.month - 1]} {parsed.day}"
-    return text if parsed.year == today.year else f"{text}, {parsed.year}"
+    year = "" if parsed.year == today.year else str(parsed.year)
+    return tr(
+        f"{parsed.day} {MONTHS_PL[parsed.month - 1]} {year}".strip(),
+        f"{text}, {year}" if year else text,
+    )
 
 
 def _version_sort_key(version):
@@ -370,11 +397,12 @@ def release_key(system, version, suffix, build, date_text=""):
     return f"{full_version} ({build.strip()})"
 
 
-def build_release_message(matches, details=(DETAILS_URL, "Apple Releases"), note=PUBLIC_BETA_NOTE):
+def build_release_message(matches, details=None, note=True):
     """Groups the releases by OS version (all 27.3 builds together) instead of
     the source's own order, so related platforms read as one block. Expects only
     the NEWLY detected ones - never the full, always-repeated listing. The
-    Public Beta note is only attached when a beta is actually in the message."""
+    Public Beta note (unless switched off with note) is only attached when a beta
+    is actually in the message. details is the (url, label) of the link at the end."""
     groups = {}
     for system, version, suffix, build, date_text in matches:
         groups.setdefault(version.strip(), []).append(
@@ -396,19 +424,22 @@ def build_release_message(matches, details=(DETAILS_URL, "Apple Releases"), note
         sections.append("\n".join(lines))
 
     count = len(matches)
-    summary = f"{count} new build{'s' if count != 1 else ''}"
+    summary = tr(
+        f"{count} {_plural_pl(count, 'nowa kompilacja', 'nowe kompilacje', 'nowych kompilacji')}",
+        f"{count} new build{'s' if count != 1 else ''}",
+    )
     if len(groups) > 1:
-        summary += f" · {len(groups)} versions"
+        summary += f" · {len(groups)} {tr(_plural_pl(len(groups), 'wersja', 'wersje', 'wersji'), 'versions')}"
 
-    out = _banner("🍎 <b>iBETABOT</b> · new Apple builds") + [f"<i>{summary}</i>", "", "\n\n".join(sections)]
+    out = _banner(tr("🍎 <b>iBETABOT</b> · nowe wersje Apple", "🍎 <b>iBETABOT</b> · new Apple builds")) + [f"<i>{summary}</i>", "", "\n\n".join(sections)]
     if note and any(release_stage(label) == "🧪" for _, _, label, _, _ in matches):
-        out += ["", f"<blockquote>ℹ️ {_esc(note)}</blockquote>"]
-    url, label = details
+        out += ["", f"<blockquote>ℹ️ {_esc(tr(*PUBLIC_BETA_NOTE))}</blockquote>"]
+    url, label = details or (DETAILS_URL, tr("Wydania Apple", "Apple Releases"))
     out += ["", f'🔗 <a href="{_attr(url)}">{_esc(label)}</a>']
     return "\n".join(out)
 
 
-def announce_new_releases(matches, last_keys, state_file=None, details=(DETAILS_URL, "Apple Releases"), note=PUBLIC_BETA_NOTE):
+def announce_new_releases(matches, last_keys, state_file=None, details=None, note=True):
     """Compares the FULL current set against the stored one and reports only what
     is actually new. State is saved only after Telegram confirmed delivery (a
     failed send is simply retried next run), and as a UNION: sources drop
@@ -460,7 +491,7 @@ def run():
 
     if entries is None:
         logger.error("Releases feed unusable: %s", failure_reason)
-        report_source_failure("Apple's releases feed", FEED_URL, failure_reason)
+        report_source_failure(tr("lista wydań Apple", "Apple's releases feed"), FEED_URL, failure_reason)
         send_heartbeat_if_due()
         return
 

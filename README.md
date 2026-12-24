@@ -119,6 +119,15 @@ Edit the constants at the top of [`ibeta_bot.py`](ibeta_bot.py):
 
 The schedule is the `cron:` line in the workflow file.
 
+### Language of the messages
+
+The bot writes in English. For Polish set `IBETA_LANG` to `pl`:
+
+- on GitHub Actions: **Settings → Secrets and variables → Actions → Variables → New repository variable**,
+- on your own machine and for the always-on agent: the line `IBETA_LANG=pl` in `.env`.
+
+You can change it at any time. The list of known builds stays the same, so nothing is announced twice.
+
 ## Share the alerts with others
 
 Other people can get the alerts without running anything: send them to a **public Telegram channel** that anyone can join.

@@ -34,6 +34,7 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
           ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}  # optional; empty -> same as CHAT_ID
+          IBETA_LANG: ${{ vars.IBETA_LANG }}  # optional repository variable: pl for Polish messages
         run: python ibeta_bot.py
 
       - name: Persist last known state

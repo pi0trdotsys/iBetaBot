@@ -20,24 +20,24 @@ Dla każdego, kto chce wiedzieć o nowych wersjach iOS, iPadOS, macOS, tvOS, vis
 iBetaBot sprawdza je za ciebie i odzywa się tylko wtedy, gdy coś się zmieniło. Działa za darmo na GitHub Actions, więc nie
 potrzebujesz serwera, a komputer może być wyłączony.
 
-Tak wygląda powiadomienie:
+Tak wygląda powiadomienie po [ustawieniu polskiego](#język-wiadomości):
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━
-🍎 iBETABOT · new Apple builds
+🍎 iBETABOT · nowe wersje Apple
 ━━━━━━━━━━━━━━━━━━━━━━
-6 new builds
+6 nowych kompilacji
 
 🧪 27.3
-   📱 iOS · beta 2 v2 · 24C5049f · Nov 19
-   📲 iPadOS · beta 2 v2 · 24C5049f · Nov 19
-   💻 macOS · beta 2 · 26C5047e · Nov 16
-   📺 tvOS · beta 2 · 24K5298d · Nov 16
-   🥽 visionOS · beta 2 · 24N5298d · Nov 16
-   ⌚ watchOS · beta 2 · 24S5296d · Nov 16
+   📱 iOS · beta 2 v2 · 24C5049f · 19 lis
+   📲 iPadOS · beta 2 v2 · 24C5049f · 19 lis
+   💻 macOS · beta 2 · 26C5047e · 16 lis
+   📺 tvOS · beta 2 · 24K5298d · 16 lis
+   🥽 visionOS · beta 2 · 24N5298d · 16 lis
+   ⌚ watchOS · beta 2 · 24S5296d · 16 lis
 
-ℹ️ Public Beta usually follows around Developer Beta 3 ...
-🔗 Apple Releases
+ℹ️ Public Beta wychodzi zwykle w okolicach Developer Beta 3 ...
+🔗 Wydania Apple
 ```
 
 ## Funkcje
@@ -118,6 +118,15 @@ Zmień stałe na początku pliku [`ibeta_bot.py`](ibeta_bot.py):
 | `PUBLIC_BETA_NOTE` | dopisek o publicznej becie |
 
 Harmonogram to wiersz `cron:` w pliku workflow.
+
+### Język wiadomości
+
+Bot pisze domyślnie po angielsku. Polski włącza `IBETA_LANG` z wartością `pl`:
+
+- w GitHub Actions: **Settings → Secrets and variables → Actions → Variables → New repository variable**,
+- na własnym komputerze i w stale działającym agencie: linia `IBETA_LANG=pl` w pliku `.env`.
+
+Możesz to zmienić w każdej chwili. Lista znanych wersji zostaje ta sama, więc nic nie zostanie ogłoszone drugi raz.
 
 ## Powiadomienia dla innych
 

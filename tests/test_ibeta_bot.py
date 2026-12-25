@@ -164,6 +164,14 @@ class TestParseReleases:
         ]
 
 
+    def test_impossible_date_does_not_stop_the_run(self):
+        good = ("iOS 27.3 beta 2 (24C5049f)", "Thu, 19 Nov 2026 10:00:00 PST")
+        bad = ("iOS 27.3 beta 3 (24C5055a)", "Tue, 31 Feb 2026 10:00:00 PST")
+        releases = self.parse(bad, good)
+        assert [r[3] for r in releases] == ["24C5055a", "24C5049f"]
+        assert releases[0][4] == bad[1]
+
+
 class TestReleaseKey:
     def test_key_format(self):
         assert bot.release_key(*A) == "iOS 27.0 beta 5 (24A5408d)"

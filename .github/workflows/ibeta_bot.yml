@@ -44,5 +44,10 @@ jobs:
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git add ibeta_last_state.txt ibeta_heartbeat_state.txt ibeta_parse_error_flag.txt
             git commit -m "chore: update last known release/heartbeat/parse-error state"
-            git push
+            # A commit that landed on main during this run must not lose the state: the same message would go out again.
+            for _ in 1 2 3 4 5; do
+              git push && exit 0
+              git pull --rebase || git rebase --abort || true
+            done
+            exit 1
           fi

@@ -328,9 +328,14 @@ def parse_releases(entries, today=None):
         date_match = PUBDATE_PATTERN.search(pub_date)
         if date_match and date_match.group(2).title() in MONTHS:
             day, month, year = int(date_match.group(1)), MONTHS.index(date_match.group(2).title()) + 1, int(date_match.group(3))
-            if (today - date(year, month, day)).days > MAX_AGE_DAYS:
-                continue
-            date_text = f"{MONTHS[month - 1]} {day}, {year}"
+            try:
+                published = date(year, month, day)
+            except ValueError:  # "31 Feb": announce it with the date as Apple wrote it
+                logger.warning("Impossible date in the feed: %s", pub_date)
+            else:
+                if (today - published).days > MAX_AGE_DAYS:
+                    continue
+                date_text = f"{MONTHS[month - 1]} {day}, {year}"
         releases.append((system, version, label, build, date_text))
     return releases
 
